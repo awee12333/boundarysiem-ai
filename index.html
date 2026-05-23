@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BoundarySIEM — Cognitive Security Monitoring</title>
+  <style>
+    :root {
+      --primary: #3B82F6;
+      --secondary: #1E293B;
+      --accent: #F97316;
+      --bg: #020617;
+      --surface: #0F172A;
+      --surface-2: #111c33;
+      --text: #F8FAFC;
+      --muted: #475569;
+      --line: rgba(255,255,255,0.08);
+      --line-soft: rgba(255,255,255,0.05);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --info: #3B82F6;
+      --shadow: 0 4px 12px rgba(0,0,0,0.3);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar-w: 248px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button, input, select { font: inherit; }
+    :focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+    }
+
+    .sidebar {
+      background: rgba(15,23,42,0.92);
+      border-right: 1px solid var(--line);
+      padding: 24px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(59,130,246,0.25), rgba(249,115,22,0.18));
+      border: 1px solid rgba(59,130,246,0.35);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      box-shadow: inset 0 0 24px rgba(59,130,246,0.12);
+      font-weight: 700;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: #94A3B8;
+      font-size: 12px;
+    }
+
+    .nav-group-title {
+      color: #94A3B8;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin: 0 0 8px 10px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: all .15s ease-out;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background: rgba(59,130,246,0.12);
+      border-color: rgba(59,130,246,0.28);
+    }
+
+    .nav-item .left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon {
+      width: 18px;
+      text-align: center;
+      color: #93C5FD;
+      flex: 0 0 auto;
+    }
+
+    .pill, .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-info { background: rgba(59,130,246,0.16); color: #93C5FD; }
+    .badge-warning { background: rgba(245,158,11,0.16); color: #FCD34D; }
+    .badge-error { background: rgba(239,68,68,0.16); color: #FCA5A5; }
+    .badge-success { background: rgba(16,185,129,0.16); color: #6EE7B7; }
+    .badge-accent { background: rgba(249,115,22,0.16); color: #FDBA74; }
+
+    .agent-strip {
+      display: grid;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .agent-node {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .agent-node strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .agent-node span {
+      color: #94A3B8;
+      font-size: 12px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .main {
+      padding: 24px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .header h2 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.15;
+    }
+
+    .subhead {
+      color: #94A3B8;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .alert-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(249,115,22,0.12);
+      border: 1px solid rgba(249,115,22,0.25);
+      color: #FED7AA;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: all .15s ease;
+      min-height: 44px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: rgba(71,85,105,0.35);
+    }
+
+    .btn:hover { opacity: .92; }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .kpi-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-bottom: 16px;
+    }
+
+    .content-grid {
+      grid-template-columns: 1.8fr 1.15fr;
+      align-items: start;
+    }
+
+    .bottom-grid {
+      grid-template-columns: 1.4fr 1fr;
+      margin-top: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: all .2s ease;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .card:hover {
+      border-color: rgba(59,130,246,0.25);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .card-meta {
+      color: #94A3B8;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .kpi {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(17,28,51,0.9), rgba(15,23,42,0.96));
+    }
+
+    .kpi::after {
+      content: "";
+      position: absolute;
+      inset: auto -20px -20px auto;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59,130,246,0.12), transparent 70%);
+      pointer-events: none;
+    }
+
+    .kpi-label {
+      color: #93C5FD;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .kpi-value {
+      margin: 10px 0 8px;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .kpi-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      color: #94A3B8;
+      font-size: 13px;
+    }
+
+    .spark {
+      height: 42px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+      border-bottom: 1px solid rgba(71,85,105,0.2);
+    }
+
+    td {
+      padding: 12px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(71,85,105,0.1);
+      vertical-align: top;
+    }
+
+    .mono {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .severity {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .sev-bar {
+      width: 42px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+
+    .sev-bar > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--warning), var(--accent), var(--error));
+    }
+
+    .scroll-wrap {
+      overflow: auto;
+    }
+
+    .rule-list, .timeline, .health-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .rule-item, .health-item {
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      padding: 14px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .rule-top, .health-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .rule-item h4, .health-item h4 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .rule-item p, .health-item p {
+      margin: 0;
+      color: #94A3B8;
+      font-size: 13px;
+    }
+
+    .progress {
+      height: 8px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #60A5FA);
+      border-radius: inherit;
+    }
+
+    .map {
+      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      background: radial-gradient(circle at top, rgba(59,130,246,0.08), transparent 45%), rgba(2,6,23,0.5);
+      padding: 8px;
+    }
+
+    .map svg {
+      width: 100%;
+      height: 270px;
+      display: block;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      background: linear-gradient(180deg, rgba(59,130,246,0.45), rgba(249,115,22,0.2));
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 0 0 0 18px;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 5px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+
+    .timeline-time {
+      font-size: 12px;
+      color: #93C5FD;
+      margin-bottom: 3px;
+    }
+
+    .timeline-item h4 {
+      margin: 0 0 4px;
+      font-size: 14px;
+    }
+
+    .timeline-item p {
+      margin: 0;
+      color: #94A3B8;
+      font-size: 13px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #64748B;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: #94A3B8;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+    @media (max-width: 1180px) {
+      .kpi-grid, .content-grid, .bottom-grid { grid-template-columns: 1fr 1fr; }
+      .content-grid > :first-child, .bottom-grid > :first-child { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 920px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .agent-strip { margin-top: 0; }
+      .kpi-grid, .content-grid, .bottom-grid { grid-template-columns: 1fr; }
+      .main { padding: 16px; }
+      .card { padding: 18px; }
+      .header h2 { font-size: 26px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark">BS</div>
+        <div>
+          <h1>BoundarySIEM</h1>
+          <p>Cognitive security monitoring</p>
+        </div>
+      </div>
+
+      <div>
+        <p class="nav-group-title">Operations</p>
+        <nav class="nav">
+          <a class="nav-item active" href="#overview">
+            <span class="left"><span class="icon">◉</span><span>Command Center</span></span>
+            <span class="badge badge-info">Live</span>
+          </a>
+          <a class="nav-item" href="#events">
+            <span class="left"><span class="icon">≣</span><span>Event Stream</span></span>
+            <span class="badge badge-warning">2.4k</span>
+          </a>
+          <a class="nav-item" href="#map">
+            <span class="left"><span class="icon">◎</span><span>Threat Map</span></span>
+            <span class="badge badge-accent">19 routes</span>
+          </a>
+          <a class="nav-item" href="#detections">
+            <span class="left"><span class="icon">△</span><span>Detection Rules</span></span>
+            <span class="badge badge-info">143+</span>
+          </a>
+          <a class="nav-item" href="#timeline">
+            <span class="left"><span class="icon">↳</span><span>Incident Timeline</span></span>
+            <span class="badge badge-error">P1</span>
+          </a>
+          <a class="nav-item" href="#health">
+            <span class="left"><span class="icon">▣</span><span>Agent Health</span></span>
+            <span class="badge badge-success">8/8</span>
+          </a>
+        </nav>
+      </div>
+
+      <div>
+        <p class="nav-group-title">Coverage</p>
+        <nav class="nav">
+          <a class="nav-item" href="#">
+            <span class="left"><span class="icon">⛓</span><span>Blockchain Nodes</span></span>
+            <span class="mono">54</span>
+          </a>
+          <a class="nav-item" href="#">
+            <span class="left"><span class="icon">⚙</span><span>AI Agents</span></span>
+            <span class="mono">8</span>
+          </a>
+          <a class="nav-item" href="#">
+            <span class="left"><span class="icon">⌁</span><span>API Gateways</span></span>
+            <span class="mono">17</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="agent-strip">
+        <div class="agent-node">
+          <div>
+            <strong><span class="dot" style="background:#10B981"></span>Classifier</strong>
+            <span>Rule coverage 143 / confidence 0.94</span>
+          </div>
+          <span class="badge badge-success">Nominal</span>
+        </div>
+        <div class="agent-node">
+          <div>
+            <strong><span class="dot" style="background:#F59E0B"></span>Investigator</strong>
+            <span>2 deep investigations queued</span>
+          </div>
+          <span class="badge badge-warning">Busy</span>
+        </div>
+        <div class="agent-node">
+          <div>
+            <strong><span class="dot" style="background:#3B82F6"></span>Responder</strong>
+            <span>Human approval required for P1</span>
+          </div>
+          <span class="badge badge-info">Gated</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="overview">
+      <header class="header">
+        <div>
+          <h2>Distributed Threat Command Center</h2>
+          <div class="subhead">Monitoring blockchain infrastructure, AI agents, APIs, logs, and network telemetry across a unified detection pipeline.</div>
+        </div>
+        <div class="header-actions">
+          <div class="alert-chip" aria-label="Active alert count">
+            <span>Critical alerts</span>
+            <span class="badge badge-error">7 active</span>
+          </div>
+          <button class="btn btn-secondary" type="button">Export incident report</button>
+          <button class="btn btn-primary" type="button">Escalate containment</button>
+        </div>
+      </header>
+
+      <section class="grid kpi-grid" aria-label="Key performance indicators">
+        <article class="card kpi">
+          <div class="kpi-label">Events ingested / 24h</div>
+          <div class="kpi-value">487,231</div>
+          <div class="kpi-footer">
+            <span><span class="badge badge-success">+8.2%</span></span>
+            <span>Across nodes, APIs, syslog, agents</span>
+          </div>
+          <svg class="spark" viewBox="0 0 180 42" aria-hidden="true">
+            <polyline fill="rgba(59,130,246,0.10)" stroke="none" points="0,30 20,26 40,28 60,18 80,20 100,12 120,15 140,10 160,14 180,8 180,42 0,42"></polyline>
+            <polyline fill="none" stroke="#3B82F6" stroke-width="2.4" points="0,30 20,26 40,28 60,18 80,20 100,12 120,15 140,10 160,14 180,8"></polyline>
+          </svg>
+        </article>
+
+        <article class="card kpi">
+          <div class="kpi-label">Mean time to detect</div>
+          <div class="kpi-value">43s</div>
+          <div class="kpi-footer">
+            <span><span class="badge badge-success">Target &lt; 60s</span></span>
+            <span>Correlation window + classifier pass</span>
+          </div>
+          <svg class="spark" viewBox="0 0 180 42" aria-hidden="true">
+            <polyline fill="rgba(249,115,22,0.10)" stroke="none" points="0,24 20,22 40,18 60,20 80,16 100,13 120,12 140,10 160,11 180,8 180,42 0,42"></polyline>
+            <polyline fill="none" stroke="#F97316" stroke-width="2.4" points="0,24 20,22 40,18 60,20 80,16 100,13 120,12 140,10 160,11 180,8"></polyline>
+          </svg>
+        </article>
+
+        <article class="card kpi">
+          <div class="kpi-label">Daily token consumption</div>
+          <div class="kpi-value">19.3M</div>
+          <div class="kpi-footer">
+            <span><span class="badge badge-warning">96.5% budget</span></span>
+            <span>Classifier + investigator dominant load</span>
+          </div>
+          <svg class="spark" viewBox="0 0 180 42" aria-hidden="true">
+            <polyline fill="rgba(59,130,246,0.10)" stroke="none" points="0,28 20,26 40,24 60,21 80,19 100,18 120,16 140,14 160,12 180,13 180,42 0,42"></polyline>
+            <polyline fill="none" stroke="#60A5FA" stroke-width="2.4" points="0,28 20,26 40,24 60,21 80,19 100,18 120,16 140,14 160,12 180,13"></polyline>
+          </svg>
+        </article>
+
+        <article class="card kpi">
+          <div class="kpi-label">False positive rate</div>
+          <div class="kpi-value">6.8%</div>
+          <div class="kpi-footer">
+            <span><span class="badge badge-success">Below 10%</span></span>
+            <span>Deduplication and evidence scoring</span>
+          </div>
+          <svg class="spark" viewBox="0 0 180 42" aria-hidden="true">
+            <polyline fill="rgba(16,185,129,0.10)" stroke="none" points="0,12 20,14 40,18 60,16 80,19 100,21 120,22 140,25 160,23 180,26 180,42 0,42"></polyline>
+            <polyline fill="none" stroke="#10B981" stroke-width="2.4" points="0,12 20,14 40,18 60,16 80,19 100,21 120,22 140,25 160,23 180,26"></polyline>
+          </svg>
+        </article>
+      </section>
+
+      <section class="grid content-grid">
+        <article class="card" id="events">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Live Event Stream</h3>
+              <div class="card-meta">Correlated telemetry across blockchain, AI agent, API, syslog, and network sources</div>
+            </div>
+            <span class="badge badge-info">2,431 events / min</span>
+          </div>
+          <div class="scroll-wrap">
+            <table aria-label="Recent security events">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Source</th>
+                  <th>Event</th>
+                  <th>Severity</th>
+                  <th>Actor / Asset</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="eventRows"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <div class="grid">
+          <article class="card" id="map">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Threat Map</h3>
+                <div class="card-meta">Cross-region attack paths and suspicious transaction origination points</div>
+              </div>
+              <span class="badge badge-accent">Bridge anomaly cluster</span>
+            </div>
+            <div class="map" aria-label="Threat map visualization placeholder">
+              <svg viewBox="0 0 520 270" role="img" aria-label="Stylized map with attack routes">
+                <defs>
+                  <filter id="glowBlue"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                  <filter id="glowOrange"><feGaussianBlur stdDeviation="3" result="blur2"/><feMerge><feMergeNode in="blur2"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                </defs>
+                <rect x="0" y="0" width="520" height="270" rx="12" fill="#07111f" stroke="rgba(255,255,255,0.05)"/>
+                <g stroke="rgba(71,85,105,0.22)" stroke-width="1">
+                  <path d="M42 68 C90 40, 138 46, 179 74 S250 102, 299 88 S388 52, 463 70" fill="none"/>
+                  <path d="M30 152 C74 137, 122 154, 170 148 S268 130, 320 144 S402 176, 486 158" fill="none"/>
+                  <path d="M84 218 C121 197, 185 196, 240 210 S361 230, 442 209" fill="none"/>
+                </g>
+                <g stroke="#3B82F6" stroke-width="2.5" fill="none" filter="url(#glowBlue)" opacity="0.9">
+                  <path d="M92 72 C150 86, 192 128, 254 133 S391 118, 430 83">
+                    <animate attributeName="stroke-dasharray" values="0,400;30,370;60,340" dur="4s" repeatCount="indefinite"/>
+                  </path>
+                  <path d="M126 196 C178 172, 223 157, 281 149 S378 128, 448 144">
+                    <animate attributeName="stroke-dasharray" values="0,400;22,378;45,355" dur="3.6s" repeatCount="indefinite"/>
+                  </path>
+                </g>
+                <g stroke="#F97316" stroke-width="2.5" fill="none" filter="url(#glowOrange)">
+                  <path d="M257 133 C279 111, 310 92, 358 74 S424 53, 454 62">
+                    <animate attributeName="stroke-dasharray" values="0,300;18,282;36,264" dur="2.8s" repeatCount="indefinite"/>
+                  </path>
+                </g>
+                <g>
+                  <circle cx="92" cy="72" r="5" fill="#60A5FA"/>
+                  <circle cx="254" cy="133" r="7" fill="#F97316"/>
+                  <circle cx="430" cy="83" r="6" fill="#60A5FA"/>
+                  <circle cx="126" cy="196" r="5" fill="#60A5FA"/>
+                  <circle cx="281" cy="149" r="5" fill="#93C5FD"/>
+                  <circle cx="448" cy="144" r="6" fill="#F97316"/>
+                  <circle cx="454" cy="62" r="7" fill="#EF4444"/>
+                </g>
+                <g fill="#94A3B8" font-size="11" font-family="Inter, system-ui, sans-serif">
+                  <text x="74" y="64">Frankfurt validator cluster</text>
+                  <text x="214" y="126">Bridge settlement relay</text>
+                  <text x="394" y="76">Singapore RPC edge</text>
+                  <text x="98" y="213">Virginia API mesh</text>
+                  <text x="415" y="56">Suspicious signer origin</text>
+                </g>
+              </svg>
+            </div>
+            <div class="legend">
+              <span><i class="dot" style="background:#3B82F6"></i>Normal traffic path</span>
+              <span><i class="dot" style="background:#F97316"></i>Investigated route</span>
+              <span><i class="dot" style="background:#EF4444"></i>High-risk origin</span>
+            </div>
+          </article>
+
+          <article class="card" id="health">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Agent Health</h3>
+                <div class="card-meta">8 specialized agents across ingestion, detection, and response</div>
+              </div>
+              <span class="badge badge-success">Pipeline nominal</span>
+            </div>
+            <div class="health-list" id="healthList"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="grid bottom-grid">
+        <article class="card" id="detections">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Detection Rule Activity</h3>
+              <div class="card-meta">Blockchain-specific, AI security, access control, and network detections</div>
+            </div>
+            <span class="badge badge-info">143+ rules loaded</span>
+          </div>
+          <div class="rule-list" id="ruleList"></div>
+        </article>
+
+        <article class="card" id="timeline">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Incident Timeline</h3>
+              <div class="card-meta">Current P1 bridge validation incident reconstructed by the attack-chain pipeline</div>
+            </div>
+            <span class="badge badge-error">INC-2026-0517</span>
+          </div>
+          <div class="timeline" id="timelineList"></div>
+        </article>
+      </section>
+
+      <div class="footer-note">
+        <span>BoundarySIEM prototype • Single-file UI • No external dependencies</span>
+        <span>Coverage: 54 nodes • 17 APIs • 8 agents • 20M token/day target</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const events = [
+      {
+        time: '14:03:21 UTC',
+        source: 'bridge-relay-03',
+        type: 'Signature validation mismatch on outbound settlement batch',
+        severity: 9,
+        actor: '0x7c91...e4a2 / bridge-router-v2',
+        status: ['Critical', 'badge-error']
+      },
+      {
+        time: '14:02:57 UTC',
+        source: 'agent-exec-west',
+        type: 'Prompt injection attempt blocked in treasury reconciliation agent',
+        severity: 7,
+        actor: 'agent.finance.recon-2',
+        status: ['Contained', 'badge-warning']
+      },
+      {
+        time: '14:02:14 UTC',
+        source: 'validator-eu-12',
+        type: 'Unexpected signing key rotation outside approved maintenance window',
+        severity: 8,
+        actor: 'validator-keyring-prod',
+        status: ['Investigating', 'badge-accent']
+      },
+      {
+        time: '14:01:46 UTC',
+        source: 'api-gateway-us-east',
+        type: 'Burst of failed admin token exchanges from sanctioned ASN overlap',
+        severity: 6,
+        actor: '203.0.113.77',
+        status: ['Escalated', 'badge-warning']
+      },
+      {
+        time: '14:01:05 UTC',
+        source: 'rpc-apac-edge',
+        type: 'Abnormal mempool replay pattern indicative of cross-chain probing',
+        severity: 8,
+        actor: 'tx: 0x98fe...c921',
+        status: ['Critical', 'badge-error']
+      },
+      {
+        time: '14:00:33 UTC',
+        source: 'soc-network-core',
+        type: 'Egress spike from enclave segment to unknown host blocked by policy',
+        severity: 5,
+        actor: '10.88.24.16 → 185.199.110.12',
+        status: ['Blocked', 'badge-success']
+      }
+    ];
+
+    const rules = [
+      {
+        name: 'BRG-017 Cross-chain replay detection',
+        text: 'Correlates duplicate proof material across settlement windows and flags token mapping divergence before mint finalization.',
+        hitRate: 91,
+        state: ['Triggered 14x today', 'badge-error']
+      },
+      {
+        name: 'AIA-004 Prompt injection and tool override',
+        text: 'Scores agent logs for hidden instruction patterns, unauthorized tool calls, and data exfiltration attempts across multi-agent chains.',
+        hitRate: 78,
+        state: ['Blocked 6 attempts', 'badge-warning']
+      },
+      {
+        name: 'VAL-009 Validator compromise heuristic',
+        text: 'Combines key rotation anomalies, geo-velocity, and MEV extraction deviation to identify possible signer compromise.',
+        hitRate: 66,
+        state: ['2 high-confidence matches', 'badge-accent']
+      },
+      {
+        name: 'NET-014 Eclipse / Sybil cluster analysis',
+        text: 'Detects suspicious peer topology convergence and repeated routing asymmetry around critical validator pools.',
+        hitRate: 49,
+        state: ['Stable baseline', 'badge-info']
+      }
+    ];
+
+    const timeline = [
+      {
+        time: '13:54:08 UTC',
+        title: 'Correlation engine identifies bridge settlement deviation',
+        desc: 'Agent 3 groups proof mismatch, mempool replay, and signer origin changes into a single incident candidate.'
+      },
+      {
+        time: '13:55:42 UTC',
+        title: 'Threat classifier maps event chain to bridge signature abuse',
+        desc: 'Agent 4 applies BRG-017 and BRG-021 with 0.94 confidence and severity 9 based on repeated validation failures.'
+      },
+      {
+        time: '13:57:03 UTC',
+        title: 'Anomaly investigator reconstructs likely entry point',
+        desc: 'Agent 5 isolates a compromised signer relay in Singapore with overlapping API token misuse from a previously dormant service account.'
+      },
+      {
+        time: '13:58:50 UTC',
+        title: 'Automated containment plan enters approval gate',
+        desc: 'Agent 8 recommends isolating relay-03, pausing outbound mint settlement, and forcing validator key attestations.'
+      },
+      {
+        time: '14:02:11 UTC',
+        title: 'SOC review confirms manual escalation to P1',
+        desc: 'Human operator approves containment staging and notifies bridge operations, compliance, and executive response channels.'
+      }
+    ];
+
+    const health = [
+      { name: 'Agent 1 • Event Collector', status: ['Nominal', 'badge-success'], detail: '98.7% ingestion success • 487k events/day', load: 87 },
+      { name: 'Agent 3 • Correlation Engine', status: ['Nominal', 'badge-success'], detail: '25.1k correlation matches • 43s MTTD', load: 71 },
+      { name: 'Agent 5 • Anomaly Investigator', status: ['Busy', 'badge-warning'], detail: '2 active deep investigations • 4.8M tokens/day', load: 92 },
+      { name: 'Agent 8 • Automated Responder', status: ['Approval Gate', 'badge-info'], detail: 'Critical actions require human sign-off', load: 63 }
+    ];
+
+    const eventRows = document.getElementById('eventRows');
+    eventRows.innerHTML = events.map(event => `
+      <tr>
+        <td class="mono">${event.time}</td>
+        <td>${event.source}</td>
+        <td>${event.type}</td>
+        <td>
+          <div class="severity">
+            <span>${event.severity}/10</span>
+            <span class="sev-bar"><span style="width:${event.severity * 10}%"></span></span>
+          </div>
+        </td>
+        <td class="mono">${event.actor}</td>
+        <td><span class="badge ${event.status[1]}">${event.status[0]}</span></td>
+      </tr>
+    `).join('');
+
+    const ruleList = document.getElementById('ruleList');
+    ruleList.innerHTML = rules.map(rule => `
+      <div class="rule-item">
+        <div class="rule-top">
+          <div>
+            <h4>${rule.name}</h4>
+            <p>${rule.text}</p>
+          </div>
+          <span class="badge ${rule.state[1]}">${rule.state[0]}</span>
+        </div>
+        <div class="progress" aria-hidden="true"><span style="width:${rule.hitRate}%"></span></div>
+        <p style="margin-top:8px;color:#93C5FD;font-size:12px;">Confidence utilization ${rule.hitRate}%</p>
+      </div>
+    `).join('');
+
+    const timelineList = document.getElementById('timelineList');
+    timelineList.innerHTML = timeline.map(item => `
+      <div class="timeline-item">
+        <div class="timeline-time">${item.time}</div>
+        <h4>${item.title}</h4>
+        <p>${item.desc}</p>
+      </div>
+    `).join('');
+
+    const healthList = document.getElementById('healthList');
+    healthList.innerHTML = health.map(item => `
+      <div class="health-item">
+        <div class="health-top">
+          <div>
+            <h4>${item.name}</h4>
+            <p>${item.detail}</p>
+          </div>
+          <span class="badge ${item.status[1]}">${item.status[0]}</span>
+        </div>
+        <div class="progress" aria-hidden="true"><span style="width:${item.load}%; background: linear-gradient(90deg, #3B82F6, #F97316);"></span></div>
+      </div>
+    `).join('');
+  </script>
+</body>
+</html>
